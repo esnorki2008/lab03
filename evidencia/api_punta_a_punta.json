@@ -4,9 +4,9 @@
     "http_200": 47,
     "contrato_ok": 47,
     "perfectos": 47,
-    "latencia_p50_ms": 1112,
-    "latencia_p95_ms": 1964,
-    "latencia_max_ms": 2508,
+    "latencia_p50_ms": 1071,
+    "latencia_p95_ms": 1963,
+    "latencia_max_ms": 3014,
     "concurrencia": 4
   },
   "casos": [
@@ -16,7 +16,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1940
+      "latencia_ms": 1499
     },
     {
       "id": "D004",
@@ -24,7 +24,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1575
+      "latencia_ms": 1266
     },
     {
       "id": "D007",
@@ -32,7 +32,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 2080
+      "latencia_ms": 3014
     },
     {
       "id": "D010",
@@ -40,7 +40,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1097
+      "latencia_ms": 833
     },
     {
       "id": "D013",
@@ -48,7 +48,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1151
+      "latencia_ms": 1350
     },
     {
       "id": "D016",
@@ -56,7 +56,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 885
+      "latencia_ms": 879
     },
     {
       "id": "D019",
@@ -64,7 +64,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1964
+      "latencia_ms": 1286
     },
     {
       "id": "D022",
@@ -72,7 +72,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1080
+      "latencia_ms": 1122
     },
     {
       "id": "D025",
@@ -80,7 +80,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1107
+      "latencia_ms": 792
     },
     {
       "id": "D028",
@@ -88,7 +88,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1724
+      "latencia_ms": 1499
     },
     {
       "id": "D031",
@@ -96,7 +96,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 789
+      "latencia_ms": 668
     },
     {
       "id": "D034",
@@ -104,7 +104,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1288
+      "latencia_ms": 1155
     },
     {
       "id": "D037",
@@ -112,7 +112,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 925
+      "latencia_ms": 1102
     },
     {
       "id": "D040",
@@ -120,7 +120,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 927
+      "latencia_ms": 748
     },
     {
       "id": "D043",
@@ -128,7 +128,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1097
+      "latencia_ms": 1061
     },
     {
       "id": "D046",
@@ -136,7 +136,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1260
+      "latencia_ms": 1054
     },
     {
       "id": "D049",
@@ -144,7 +144,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1277
+      "latencia_ms": 1171
     },
     {
       "id": "D052",
@@ -152,7 +152,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1112
+      "latencia_ms": 661
     },
     {
       "id": "D055",
@@ -160,7 +160,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 897
+      "latencia_ms": 618
     },
     {
       "id": "D058",
@@ -168,7 +168,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 917
+      "latencia_ms": 2143
     },
     {
       "id": "D061",
@@ -176,7 +176,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 881
+      "latencia_ms": 772
     },
     {
       "id": "D064",
@@ -184,7 +184,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1856
+      "latencia_ms": 1071
     },
     {
       "id": "D067",
@@ -192,7 +192,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1225
+      "latencia_ms": 1566
     },
     {
       "id": "D070",
@@ -200,7 +200,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1399
+      "latencia_ms": 1630
     },
     {
       "id": "D073",
@@ -208,7 +208,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 2404
+      "latencia_ms": 1536
     },
     {
       "id": "D076",
@@ -216,7 +216,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1005
+      "latencia_ms": 1236
     },
     {
       "id": "D079",
@@ -224,7 +224,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1178
+      "latencia_ms": 2448
     },
     {
       "id": "D082",
@@ -232,7 +232,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1204
+      "latencia_ms": 788
     },
     {
       "id": "P001",
@@ -240,7 +240,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1891
+      "latencia_ms": 837
     },
     {
       "id": "P004",
@@ -248,7 +248,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 709
+      "latencia_ms": 1448
     },
     {
       "id": "P007",
@@ -256,7 +256,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 815
+      "latencia_ms": 930
     },
     {
       "id": "P010",
@@ -264,7 +264,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1289
+      "latencia_ms": 695
     },
     {
       "id": "P013",
@@ -272,7 +272,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1087
+      "latencia_ms": 1127
     },
     {
       "id": "P016",
@@ -280,7 +280,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 743
+      "latencia_ms": 942
     },
     {
       "id": "P019",
@@ -288,7 +288,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 670
+      "latencia_ms": 878
     },
     {
       "id": "P022",
@@ -296,7 +296,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1232
+      "latencia_ms": 1287
     },
     {
       "id": "P025",
@@ -304,7 +304,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 464
+      "latencia_ms": 911
     },
     {
       "id": "P028",
@@ -312,7 +312,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 847
+      "latencia_ms": 674
     },
     {
       "id": "P031",
@@ -320,7 +320,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1309
+      "latencia_ms": 922
     },
     {
       "id": "P034",
@@ -328,7 +328,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 2508
+      "latencia_ms": 1963
     },
     {
       "id": "P037",
@@ -336,7 +336,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 891
+      "latencia_ms": 1446
     },
     {
       "id": "P040",
@@ -344,7 +344,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1411
+      "latencia_ms": 1093
     },
     {
       "id": "P043",
@@ -352,7 +352,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1015
+      "latencia_ms": 946
     },
     {
       "id": "P046",
@@ -360,7 +360,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1379
+      "latencia_ms": 1002
     },
     {
       "id": "P049",
@@ -368,7 +368,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 976
+      "latencia_ms": 1194
     },
     {
       "id": "P052",
@@ -376,7 +376,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 738
+      "latencia_ms": 462
     },
     {
       "id": "P055",
@@ -384,7 +384,7 @@
       "codigo": 200,
       "contrato": true,
       "perfecto": true,
-      "latencia_ms": 1177
+      "latencia_ms": 789
     }
   ]
 }

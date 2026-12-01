@@ -19,7 +19,7 @@
       "ok": true,
       "codigo": 200,
       "estado": "requiere_revision",
-      "ms": 5
+      "ms": 1453
     },
     {
       "paso": "422 sin mensajes",
@@ -56,7 +56,7 @@
       "ok": true,
       "health": {
         "estado": "degradado",
-        "motivo": "MLflow no disponible en http://mlflow:5000: URLError",
+        "motivo": "MLflow no disponible en http://mlflow:5000: sin respuesta en 1 s",
         "dependencias": {
           "datos": "ok",
           "mlflow": "no_disponible",
@@ -64,7 +64,7 @@
         },
         "modelo": "z-ai/glm-5.3-flash"
       },
-      "segundos": 6.73
+      "segundos": 1.74
     },
     {
       "paso": "pedido 1 con MLflow detenido",
@@ -72,7 +72,7 @@
       "codigo": 200,
       "estado": "requiere_revision",
       "total": 840.0,
-      "ms": 1679
+      "ms": 1261
     },
     {
       "paso": "pedido 2 con MLflow detenido",
@@ -80,7 +80,7 @@
       "codigo": 200,
       "estado": "requiere_revision",
       "total": 840.0,
-      "ms": 1029
+      "ms": 1359
     },
     {
       "paso": "pedido 3 con MLflow detenido",
@@ -88,7 +88,7 @@
       "codigo": 200,
       "estado": "requiere_revision",
       "total": 840.0,
-      "ms": 1272
+      "ms": 1379
     },
     {
       "paso": "health tras reiniciar MLflow",
@@ -108,7 +108,7 @@
       "ok": true,
       "codigo": 200,
       "estado": "requiere_revision",
-      "ms": 1267
+      "ms": 2097
     },
     {
       "paso": "la traza posterior a la recuperación quedó en MLflow",

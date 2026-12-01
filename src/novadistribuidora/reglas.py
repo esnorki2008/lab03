@@ -198,6 +198,21 @@ def _resolver_sku(catalogo: Catalogo, m: Mencion) -> tuple[str | None, list[str]
 _VOCABULARIO_UNIDADES = set(_EMPAQUE + _SUELTAS + _MEDIDAS + _DOCENA + ("media", "medio", "y"))
 
 
+_ABREV_MEDIDA = {"libra": "lb", "lb": "lb", "litro": "l", "lt": "l", "l": "l", "mililitro": "ml", "ml": "ml",
+                 "gramo": "g", "gr": "g", "g": "g", "kilo": "kg", "kg": "kg", "onza": "oz", "oz": "oz"}
+_NUMEROS = (r"\d+(?:[.,]\d+)?|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|"
+            r"quince|dieci\w+|veinte|veinti\w+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|"
+            r"ciento|media|medio|par")
+
+
+def _es_presentacion(numero: str, medida: str, producto: Producto) -> bool:
+    """"3 litros" de "Kola Norte 3 L" o "5 libras" de "Azúcar 5 lb": es el tamaño del producto, no la cantidad."""
+    pres = re.match(r"\s*([\d.]+)\s*([a-z]+)", sin_acentos(producto.presentacion))
+    abrev = _ABREV_MEDIDA.get(_raiz(medida))
+    return bool(pres and abrev and float(pres.group(1)) == float(numero)
+                and _ABREV_MEDIDA.get(_raiz(pres.group(2))) == abrev)
+
+
 def _medida_en_texto(m: Mencion, producto: Producto, mensajes: list[str]) -> str | None:
     """Red de seguridad: "50 libras de azúcar" aunque el modelo no haya copiado la palabra de unidad. Busca, en el
     fragmento y en los mensajes, la cantidad dicha seguida de una medida y, a continuación, una palabra del nombre
@@ -206,12 +221,13 @@ def _medida_en_texto(m: Mencion, producto: Producto, mensajes: list[str]) -> str
         return None
     numero = f"{m.cantidad:g}"
     propias = {t for t in _tokens(producto.nombre) if len(t) > 3 and t not in _VOCABULARIO_UNIDADES}
-    presentacion = sin_acentos(producto.presentacion).replace(" ", "")
     for texto in (sin_acentos(t) for t in (m.texto, *mensajes)):
         for x in re.finditer(rf"(?<![\d.]){re.escape(numero)}\s*([a-z]+)", texto):
-            if _raiz(x.group(1)) not in _MEDIDAS or x.group(0).replace(" ", "") in presentacion:
+            if _raiz(x.group(1)) not in _MEDIDAS or _es_presentacion(numero, x.group(1), producto):
                 continue
-            if x.group(0) in sin_acentos(m.texto) or propias & set(_tokens(texto[x.end():x.end() + 40])):
+            # sólo el tramo que sigue hasta la próxima cantidad o separador ("5 libras de frijol y 5 de azúcar")
+            tramo = re.split(r"\d|,|;|\by\b|\.\s", texto[x.end():x.end() + 60])[0]
+            if x.group(0) in sin_acentos(m.texto) or propias & set(_tokens(tramo)):
                 return x.group(1)
     return None
 
@@ -232,7 +248,7 @@ def _palabra_de_unidad(m: Mencion, producto: Producto, mensajes: list[str]) -> s
     if not tokens & nombre:
         return palabra
     textos = [sin_acentos(t) for t in (m.texto, *mensajes)]
-    if any(re.search(rf"\d\s*(de\s+)?{re.escape(p)}\b", t) for t in textos):
+    if any(re.search(rf"\b(?:{_NUMEROS})\s*(de\s+)?{re.escape(p)}\b", t) for t in textos):
         return palabra
     return None
 
@@ -276,7 +292,7 @@ def armar_pedido(extraccion: Extraccion, cliente: Cliente, catalogo: Catalogo, r
             for clave in [k for k in ambiguos if set(k) <= set(opciones)]:
                 del ambiguos[clave]
         if not candidatos:  # "... mejor quíteme la cerveza": quita el pendiente de lo que no se vende
-            palabras = {t for t in _tokens(texto) if len(t) > 3}
+            palabras = {t for t in _tokens(texto) if len(t) > 3 and t not in _VOCABULARIO_UNIDADES}
             otros[:] = [o for o in otros if not (o.motivo == "producto_no_existe" and palabras & set(_tokens(o.texto)))]
         presentes = [c for c in candidatos if c in solicitado]
         # quitar el sustituto también quita el agotado de "lo de siempre" que se iba a reemplazar con él

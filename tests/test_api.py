@@ -169,3 +169,18 @@ def test_fecha_fuera_del_formato_exacto_422(http, fecha):
 
 def test_mensaje_demasiado_largo_422(http):
     assert http.post("/v1/pedidos/interpretar", json=solicitud(mensajes=[" " * 5000 + "hola"])).status_code == 422
+
+
+def test_sondeo_de_salud_tiene_limite_de_tiempo_real(monkeypatch):
+    import time as _time
+
+    from novadistribuidora import observabilidad as o
+
+    def lento(*_a, **_k):
+        _time.sleep(5)
+
+    monkeypatch.setattr(o.urllib.request, "urlopen", lento)
+    obs = Observabilidad("http://mlflow:5000", "x", timeout_s=0.5)
+    inicio = _time.perf_counter()
+    assert obs.revisar() is False
+    assert _time.perf_counter() - inicio < 1.5

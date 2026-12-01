@@ -163,13 +163,16 @@ código.
   `docker compose` (`depends_on: service_started, required: false`).
 - Alternativas descartadas: registro síncrono (una caída de MLflow agrega segundos a cada solicitud) y
   `depends_on: service_healthy` (la API no arrancaría sin MLflow).
-- Verificado en `evidencia/resiliencia.json`: con MLflow detenido la API responde 200 en 1.1–1.7 s, `/health`
-  pasa a `degradado` y vuelve a `ok`; también con `docker kill` de MLflow justo antes de una solicitud.
+- El sondeo corre en un hilo con límite real de tiempo: al detener el contenedor, la resolución DNS de `mlflow`
+  puede tardar ~7 s ignorando el timeout del socket; con el límite, el primer `/health` responde en <2 s.
+- Verificado en `evidencia/resiliencia.json`: con MLflow detenido la API responde 200 en 1.3–1.4 s (llamadas
+  reales al modelo), la primera consulta a `/health` ya dice `degradado` (1.7 s), vuelve a `ok` y la traza
+  posterior a la recuperación queda en MLflow; también se probó con `docker kill` justo antes de una solicitud.
 
 ## 7. Evaluación
 
 - **Conjunto**: 84 casos publicados + 57 propios (`evaluacion/casos_propios.jsonl`, mismo formato). Los
-  propios cubren situaciones **fuera del catálogo de problemas**: inyecciones (5), cantidades no convertibles
+  propios cubren situaciones **fuera del catálogo de problemas**: inyecciones (6), cantidades no convertibles
   (medio fardo, 36 botellas, media docena), docenas, "lo de siempre" cuyo último pedido fue cancelado o sin
   el producto a quitar, suma de agregados al historial, reemplazo de producto ("no era kola, era
   naranjita"), "en vez de", cancelaciones, reclamos, consulta de precio con pedido, formato `x3`, hora de
@@ -221,7 +224,7 @@ código.
   muestra repetida en §4.
 
 ## 11. Revisión externa (Antigravity · Gemini 4 Neon High)
-El código se sometió a una revisión independiente con `agy` (modelo `gemini-4-neon-high`, sólo lectura), en dos
+El código se sometió a una revisión independiente con `agy` (modelo `gemini-4-neon-high`, sólo lectura), en tres
 rondas con discusión punto por punto (transcripción en `evidencia/revision_externa/`).
 
 - **Ronda 1** — 7 bugs, 5 grupos de situaciones no cubiertas, 5 riesgos operativos y mejoras de pruebas. Se
@@ -237,4 +240,12 @@ rondas con discusión punto por punto (transcripción en `evidencia/revision_ext
 - **Ronda 2** — confirmó las correcciones y encontró 2 regresiones introducidas en la ronda 1 (una "palabra de
   unidad" válida seguida de un número se descartaba; quitar un sku borraba un pendiente ambiguo distinto), un
   caso de quitar el sustituto de un agotado pedido explícitamente y que quitar un producto no vendido no
-  limpiaba su pendiente. Todo corregido con pruebas (105 en total).
+  limpiaba su pendiente. Todo corregido con pruebas.
+- **Ronda 3 (revisión final de entregables)** — checklist del enunciado: los 7 puntos **OK**. Señaló
+  inconsistencias de documentación (juez por defecto en `config.py`, conteos de pruebas e inyecciones, ejemplo
+  del README con Hydrogen, numeración de capturas) y 4 riesgos en las redes de seguridad agregadas al final:
+  números en letras antes de la palabra de unidad ("doce sobres de shampoo" ⇒ 12 displays), la presentación
+  escrita completa confundida con una medida ("3 de kola de 3 litros"), la medida de un producto contaminando
+  al siguiente ("5 libras de frijol y 5 de azúcar"), `/health` de ~7 s por DNS al detener MLflow, y quitar un
+  producto no vendido que borraba otro por compartir "cajas". Todo corregido y verificado con el modelo real;
+  **115 pruebas**. Las 3 muestras de GLM conservan 140/141/140 (99.5%).

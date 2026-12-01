@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import contextlib
 import logging
 import os
@@ -26,6 +27,9 @@ os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "0")
 os.environ.setdefault("MLFLOW_ASYNC_TRACE_LOGGING_RETRY_TIMEOUT", "30")
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
 os.environ.setdefault("GIT_PYTHON_REFRESH", "quiet")
+
+
+_SONDEOS = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="mlflow-sondeo")
 
 
 class Observabilidad:
@@ -66,10 +70,19 @@ class Observabilidad:
 
     # ------------------------------------------------------------------ salud
     def _responde(self, timeout_s: float | None = None) -> tuple[bool, str | None]:
-        try:
-            with urllib.request.urlopen(f"{self.tracking_uri}/health", timeout=timeout_s or self.timeout_s) as r:
+        limite = timeout_s or self.timeout_s
+
+        def sondear() -> tuple[bool, str | None]:
+            with urllib.request.urlopen(f"{self.tracking_uri}/health", timeout=limite) as r:
                 return (r.status == 200), (None if r.status == 200 else f"MLflow respondió HTTP {r.status}")
-        except Exception as exc:  # conexión rechazada, DNS, timeout...
+
+        # en un hilo con límite real: la resolución DNS de un contenedor detenido puede tardar varios segundos
+        futuro = _SONDEOS.submit(sondear)
+        try:
+            return futuro.result(timeout=limite + 0.2)
+        except concurrent.futures.TimeoutError:
+            return False, f"MLflow no disponible en {self.tracking_uri}: sin respuesta en {limite:g} s"
+        except Exception as exc:  # conexión rechazada, DNS, HTTP...
             return False, f"MLflow no disponible en {self.tracking_uri}: {type(exc).__name__}"
 
     def revisar_si_vieja(self, max_edad_s: float = 2.0) -> bool:

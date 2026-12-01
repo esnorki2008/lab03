@@ -316,3 +316,35 @@ def test_medida_solo_en_los_mensajes_y_no_confunde_productos(catalogo):
     p = armar_pedido(E(M("arroz quintal", "A02", 2, None)), catalogo.cliente("C001"), catalogo, LUNES_9,
                      mensajes=["2 quintales de arroz quintal y 2 litros de cloro"])
     assert [(x.sku, x.cantidad) for x in p.lineas] == [("A02", 2)]
+
+
+# ------------------------------------------------------------------ tercera ronda de la revisión externa
+@pytest.mark.parametrize("texto,palabra,cantidad", [
+    ("doce sobres de shampoo", "sobres", 12),
+    ("diez bolsitas de chicharritos", "bolsitas", 10),
+])
+def test_numero_en_letras_antes_de_la_palabra_de_unidad(catalogo, texto, palabra, cantidad):
+    sku = "P02" if "shampoo" in texto else "S04"
+    p = pedido(catalogo, E(M(texto, sku, cantidad, palabra)))
+    assert p.lineas == [] and p.pendientes[0].motivo == "cantidad_no_convertible"
+
+
+def test_presentacion_escrita_completa_no_es_medida(catalogo):
+    # Kola Test 3 L (agotado -> B02): "3 de kola de 3 litros" son 3 fardos, no 3 litros
+    p = armar_pedido(E(M("3 de kola de 3 litros", "B03", 3, None)), catalogo.cliente("C001"), catalogo, LUNES_9,
+                     mensajes=["3 de kola de 3 litros"])
+    assert [(x.sku, x.cantidad) for x in p.lineas] == [("B02", 3)]
+
+
+def test_medida_de_otro_producto_no_contamina(catalogo):
+    e = E(M("arroz quintal", "A02", 50, None), M("sopa", "A15", 50, None))
+    p = armar_pedido(e, catalogo.cliente("C001"), catalogo, LUNES_9,
+                     mensajes=["50 libras de arroz quintal y 50 de sopa test"])
+    assert [(x.sku, x.cantidad) for x in p.lineas] == [("A15", 50)]
+
+
+def test_quitar_no_vendido_no_borra_otro_por_la_palabra_cajas(catalogo):
+    p = pedido(catalogo, E(M("2 cajas de cerveza", None, 2, en_catalogo=False),
+                           M("2 cajas de vino", None, 2, en_catalogo=False),
+                           M("quíteme las cajas de cerveza", None, accion="quitar", en_catalogo=False)))
+    assert [x.texto for x in p.pendientes] == ["2 cajas de vino"]

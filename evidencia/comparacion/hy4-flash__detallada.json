@@ -22,7 +22,7 @@
     "costo_total_usd": 0.07535,
     "costo_por_pedido_usd": 0.000534,
     "juez_mensaje_cliente": null,
-    "run_id": "23262163a1a546988d97c2786ecceb0f"
+    "run_id": "f87a49a2075142969e9a86c501c1c024"
   },
   "detalle": [
     {
@@ -1369,7 +1369,7 @@
       "pendientes": true,
       "perfecto": true,
       "error": null,
-      "latencia_ms": 56999.5,
+      "latencia_ms": 56702.5,
       "costo_usd": 0.001062296,
       "tokens_entrada": 3189,
       "tokens_salida": 2986
@@ -2262,7 +2262,7 @@
       "pendientes": true,
       "perfecto": true,
       "error": null,
-      "latencia_ms": 21281.1,
+      "latencia_ms": 20985.1,
       "costo_usd": 0.001342795,
       "tokens_entrada": 3226,
       "tokens_salida": 3975

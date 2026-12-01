@@ -87,7 +87,7 @@ python scripts/evaluar.py --juez --alternativas z-ai/glm-5.3-flash:detallada
 
 # comparación de alternativas (modelos y variantes de instrucciones), con tope de gasto
 python scripts/evaluar.py --juez --max-usd 1.5 --alternativas \
-  z-ai/glm-5.3-flash:detallada z-ai/glm-5.3-flash:basica "~google/gemini-hydrogen-latest:detallada"
+  z-ai/glm-5.3-flash:detallada z-ai/glm-5.3-flash:basica anthropic/claude-haiku-5.5:detallada tencent/hy4-flash:detallada
 
 # resiliencia: detiene MLflow, verifica que la API siga respondiendo, 422/404, y que se recupere
 python scripts/prueba_resiliencia.py

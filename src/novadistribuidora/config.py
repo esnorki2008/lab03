@@ -65,7 +65,7 @@ def obtener_ajustes() -> Ajustes:
         openrouter_api_key=os.getenv("OPENROUTER_API_KEY", ""),
         openrouter_base_url=os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
         llm_model=os.getenv("LLM_MODEL", "z-ai/glm-5.3-flash"),
-        llm_model_juez=os.getenv("LLM_MODEL_JUEZ", "z-ai/glm-5.3-flash"),
+        llm_model_juez=os.getenv("LLM_MODEL_JUEZ", "anthropic/claude-haiku-5.5"),
         llm_temperature=float(os.getenv("LLM_TEMPERATURE", "0")),
         llm_timeout_s=float(os.getenv("LLM_TIMEOUT_S", "20")),
         llm_max_reintentos=int(os.getenv("LLM_MAX_REINTENTOS", "1")),

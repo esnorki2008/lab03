@@ -46,7 +46,7 @@
     "costo_total_usd": 0.03177,
     "costo_por_pedido_usd": 0.000225,
     "juez_mensaje_cliente": 1.0,
-    "run_id": "485db8a79d83487eadfebbad26f3e3d3"
+    "run_id": "379b5404210a434aaf5972c3497605f7"
   },
   {
     "alternativa": "glm-5.3-flash·detallada·muestra2",
@@ -71,7 +71,7 @@
     "costo_total_usd": 0.03355,
     "costo_por_pedido_usd": 0.000238,
     "juez_mensaje_cliente": null,
-    "run_id": "2083d564cc0f4106b126e2e556eca98b"
+    "run_id": "185a9b0847884b24b9cef29ff5e5d10a"
   },
   {
     "alternativa": "glm-5.3-flash·detallada·muestra3",
@@ -96,7 +96,7 @@
     "costo_total_usd": 0.02762,
     "costo_por_pedido_usd": 0.000196,
     "juez_mensaje_cliente": null,
-    "run_id": "4261f2781f234e1b983a571d9022d087"
+    "run_id": "f86bd3b365394d28a3f69751b7e7f7a6"
   },
   {
     "alternativa": "glm-5.3-flash·basica",
@@ -121,7 +121,7 @@
     "costo_total_usd": 0.02237,
     "costo_por_pedido_usd": 0.000159,
     "juez_mensaje_cliente": null,
-    "run_id": "9fbaa1fe11cb46619ba80435ea438797"
+    "run_id": "d9a67d26611c43bd92e9e13c10ea8f70"
   },
   {
     "alternativa": "claude-haiku-5.5·detallada",
@@ -146,7 +146,7 @@
     "costo_total_usd": 0.10766,
     "costo_por_pedido_usd": 0.000764,
     "juez_mensaje_cliente": null,
-    "run_id": "41478fec883b458d8092656d9b58f2a8"
+    "run_id": "a3a20589160d4767a5a8b2ed0c81bba4"
   },
   {
     "alternativa": "hy4-flash·detallada",
@@ -171,6 +171,6 @@
     "costo_total_usd": 0.07535,
     "costo_por_pedido_usd": 0.000534,
     "juez_mensaje_cliente": null,
-    "run_id": "23262163a1a546988d97c2786ecceb0f"
+    "run_id": "f87a49a2075142969e9a86c501c1c024"
   }
 ]
