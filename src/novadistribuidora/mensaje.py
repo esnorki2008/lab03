@@ -15,12 +15,6 @@ _DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domin
 _MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
           "noviembre", "diciembre"]
 _PLURAL = {"fardo": "fardos", "caja": "cajas", "display": "displays", "quintal": "quintales"}
-_PENDIENTES = {
-    "producto_ambiguo": "hay productos que no pudimos identificar con certeza",
-    "producto_no_existe": "algunos productos que pidió no los manejamos en nuestro catálogo",
-    "agotado_sin_sustituto": "algunos productos están agotados por el momento",
-    "cantidad_no_convertible": "algunas cantidades no corresponden a empaques completos",
-}
 
 
 def _saludo(recepcion: datetime) -> str:
@@ -43,6 +37,30 @@ def _cantidad(catalogo: Catalogo, sku: str, cantidad: int) -> str:
     return f"{cantidad} {unidad} de {p.nombre}"
 
 
+def _avisos(pedido: Pedido, catalogo: Catalogo) -> list[str]:
+    """Una frase por pendiente, con nombres del CATÁLOGO (nunca texto libre del cliente) y sin prometer nada."""
+    avisos: list[str] = []
+    nombres = lambda skus: [catalogo.productos[s].nombre for s in skus if s in catalogo.productos]  # noqa: E731
+    no_existe = False
+    for p in pedido.pendientes:
+        if p.motivo == "producto_ambiguo" and len(p.opciones) > 1:
+            avisos.append(f"No pudimos identificar con certeza uno de los productos: ¿se refiere a "
+                          f"{_enumerar(nombres(p.opciones)).replace(' y ', ' o ')}?")
+        elif p.motivo == "producto_ambiguo":
+            avisos.append("No pudimos identificar con certeza qué productos desea.")
+        elif p.motivo == "agotado_sin_sustituto":
+            avisos.append(f"{_enumerar(nombres(p.opciones))} está agotado por el momento.")
+        elif p.motivo == "cantidad_no_convertible" and p.opciones:
+            prod = catalogo.productos[p.opciones[0]]
+            avisos.append(f"La cantidad de {prod.nombre} no corresponde a empaques completos (se vende por "
+                          f"{prod.unidad_venta} de {prod.unidades_por_empaque}).")
+        elif p.motivo == "producto_no_existe":
+            no_existe = True
+    if no_existe:
+        avisos.append("Algunos productos que pidió no los manejamos en nuestro catálogo.")
+    return list(dict.fromkeys(avisos))
+
+
 def redactar(pedido: Pedido, catalogo: Catalogo, recepcion: datetime) -> str:
     saludo = _saludo(recepcion)
     if pedido.estado == "fuera_de_alcance":
@@ -57,11 +75,8 @@ def redactar(pedido: Pedido, catalogo: Catalogo, recepcion: datetime) -> str:
     verbo = "le enviaríamos" if pedido.estado == "requiere_revision" else "le enviamos"
     for s in pedido.sustituciones:
         partes.append(f"{catalogo.productos[s.sku_solicitado].nombre} está agotado; en su lugar {verbo} "
-                      f"{catalogo.productos[s.sku_entregado].nombre}.")
-    avisos = [_PENDIENTES[m] for m in dict.fromkeys(p.motivo for p in pedido.pendientes) if m in _PENDIENTES]
-    if avisos:
-        texto = _enumerar(avisos)
-        partes.append(texto[0].upper() + texto[1:] + ".")
+                      f"{catalogo.productos[s.sku_entregado].nombre} (ya incluido arriba).")
+    partes.extend(_avisos(pedido, catalogo))
     if pedido.lineas:
         partes.append(f"Total: Q{pedido.total:,.2f}.")
     if pedido.estado == "requiere_revision":

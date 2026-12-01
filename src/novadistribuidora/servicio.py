@@ -44,7 +44,8 @@ class ServicioPedidos:
                 extraccion, uso = self.extractor.extraer(solicitud.mensajes)
                 s.set_outputs(extraccion.model_dump())
             with self.obs.span("aplicar_politicas", "CHAIN", extraccion.model_dump()) as s:
-                pedido = armar_pedido(extraccion, cliente, self.catalogo, solicitud.recepcion, self.hora_corte)
+                pedido = armar_pedido(extraccion, cliente, self.catalogo, solicitud.recepcion, self.hora_corte,
+                                      solicitud.mensajes)
                 s.set_outputs(_pedido_dict(pedido))
             with self.obs.span("redactar_mensaje", "CHAIN") as s:
                 mensaje = redactar(pedido, self.catalogo, solicitud.recepcion)

@@ -210,7 +210,7 @@ def main() -> None:
     filas = []
     for id_, tipo, cliente_id, fecha_hora, mensajes, oro in sorted(CASOS, key=lambda c: c[0]):
         recepcion = datetime.strptime(fecha_hora, "%Y-%m-%dT%H:%M")
-        p = armar_pedido(oro, catalogo.cliente(cliente_id), catalogo, recepcion, ajustes.hora_corte)
+        p = armar_pedido(oro, catalogo.cliente(cliente_id), catalogo, recepcion, ajustes.hora_corte, mensajes)
         esperado = {
             "estado": p.estado, "lineas": [asdict(x) for x in p.lineas], "total": p.total,
             "fecha_entrega": fecha_iso(p.fecha_entrega), "sustituciones": [asdict(s) for s in p.sustituciones],

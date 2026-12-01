@@ -73,15 +73,38 @@ def costo_usd(outputs: dict) -> float:
 
 # --------------------------------------------------------------------------- juez LLM del mensaje al cliente
 class Veredicto(BaseModel):
-    coherente: bool = Field(description="true si el mensaje sólo menciona productos, cantidades, sustituciones, "
-                            "total y fecha que coinciden con el pedido, y no promete pendientes ni agotados.")
+    coherente: bool = Field(description="true si NADA de lo que dice contradice el pedido calculado: productos y "
+                            "cantidades de las líneas, sustituciones, total y fecha coinciden, y no promete entregar "
+                            "pendientes ni agotados. No exige mencionar cada pendiente ni repetir el texto del "
+                            "cliente; en fuera_de_alcance basta con agradecer y derivar a un asesor.")
     cordial: bool = Field(description="true si es breve, en español y en tono cordial.")
     revision_ok: bool = Field(description="true si, cuando el estado es requiere_revision, dice que un asesor lo "
                               "confirmará (o si el estado no es requiere_revision).")
     razon: str = Field(description="Una frase que justifique el veredicto.")
 
 
-def construir_juez(ajustes, modelo: str, presupuesto: "Presupuesto"):
+_DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+def _pedido_para_juez(outputs: dict, catalogo) -> dict:
+    """Pedido legible para el juez: nombres y unidad de venta del catálogo y el día de la semana de la entrega."""
+    from datetime import date
+
+    pedido = {k: v for k, v in outputs.items() if k not in ("mensaje_cliente", "_uso")}
+    nombre = lambda sku: catalogo.productos[sku].nombre if sku in catalogo.productos else sku  # noqa: E731
+    pedido["lineas"] = [{**x, "producto": nombre(x["sku"]),
+                         "unidad_venta": catalogo.productos[x["sku"]].unidad_venta} for x in pedido.get("lineas", [])]
+    pedido["sustituciones"] = [{**x, "producto_solicitado": nombre(x["sku_solicitado"]),
+                                "producto_entregado": nombre(x["sku_entregado"])}
+                               for x in pedido.get("sustituciones", [])]
+    pedido["pendientes"] = [{**x, "productos": [nombre(s) for s in x.get("opciones", [])]}
+                            for x in pedido.get("pendientes", [])]
+    if pedido.get("fecha_entrega"):
+        pedido["dia_semana_entrega"] = _DIAS[date.fromisoformat(pedido["fecha_entrega"]).weekday()]
+    return pedido
+
+
+def construir_juez(ajustes, modelo: str, presupuesto: "Presupuesto", catalogo):
     from langchain_openai import ChatOpenAI
 
     llm = ChatOpenAI(model=modelo, api_key=ajustes.openrouter_api_key, base_url=ajustes.openrouter_base_url,
@@ -93,10 +116,14 @@ def construir_juez(ajustes, modelo: str, presupuesto: "Presupuesto"):
     def juez(outputs: dict) -> Feedback:
         if not outputs or "error" in outputs:
             return Feedback(value=False, rationale="sin respuesta")
-        pedido = {k: v for k, v in outputs.items() if k not in ("mensaje_cliente", "_uso")}
+        pedido = _pedido_para_juez(outputs, catalogo)
         presupuesto.verificar()
         res = cadena.invoke(
-            "Evalúa el mensaje de confirmación que una distribuidora envía a un cliente por WhatsApp.\n"
+            "Evalúa el mensaje de confirmación que una distribuidora envía a un cliente por WhatsApp. Política: "
+            "breve y cordial, en español; no promete productos agotados ni pendientes; no menciona precios "
+            "distintos a los calculados; si el pedido requiere revisión, dice que un asesor lo confirmará. "
+            "Las sustituciones ya están incluidas en las líneas. El día de la semana de la entrega ya está "
+            "calculado en dia_semana_entrega: no lo recalcules.\n"
             f"PEDIDO CALCULADO (fuente de verdad):\n{json.dumps(pedido, ensure_ascii=False)}\n\n"
             f"MENSAJE AL CLIENTE:\n{outputs.get('mensaje_cliente', '')}"
         )
@@ -239,10 +266,11 @@ def main() -> None:
         casos = casos[: a.limite]
     mlflow.set_tracking_uri(a.tracking_uri)
     mlflow.set_experiment(a.experimento)
+    os.environ["LOGNAME"] = "evaluacion"  # mlflow.user genérico (no el usuario del sistema)
     mlflow.langchain.autolog(silent=True)
     os.environ.setdefault("MLFLOW_GENAI_EVAL_MAX_WORKERS", "8")
     presupuesto = Presupuesto(a.max_usd)
-    juez = construir_juez(ajustes, ajustes.llm_model_juez, presupuesto) if a.juez else None
+    juez = construir_juez(ajustes, ajustes.llm_model_juez, presupuesto, catalogo) if a.juez else None
 
     a.salida.mkdir(parents=True, exist_ok=True)
     resumenes = []

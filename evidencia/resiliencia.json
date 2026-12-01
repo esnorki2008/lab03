@@ -19,7 +19,7 @@
       "ok": true,
       "codigo": 200,
       "estado": "requiere_revision",
-      "ms": 1473
+      "ms": 5
     },
     {
       "paso": "422 sin mensajes",
@@ -52,7 +52,7 @@
       "mensaje": "No existe el cliente C999"
     },
     {
-      "paso": "health con MLflow detenido",
+      "paso": "health inmediatamente después de detener MLflow",
       "ok": true,
       "health": {
         "estado": "degradado",
@@ -63,7 +63,8 @@
           "llm": "configurado"
         },
         "modelo": "z-ai/glm-5.3-flash"
-      }
+      },
+      "segundos": 6.73
     },
     {
       "paso": "pedido 1 con MLflow detenido",
@@ -71,7 +72,7 @@
       "codigo": 200,
       "estado": "requiere_revision",
       "total": 840.0,
-      "ms": 1245
+      "ms": 1679
     },
     {
       "paso": "pedido 2 con MLflow detenido",
@@ -79,7 +80,7 @@
       "codigo": 200,
       "estado": "requiere_revision",
       "total": 840.0,
-      "ms": 1928
+      "ms": 1029
     },
     {
       "paso": "pedido 3 con MLflow detenido",
@@ -87,7 +88,7 @@
       "codigo": 200,
       "estado": "requiere_revision",
       "total": 840.0,
-      "ms": 1238
+      "ms": 1272
     },
     {
       "paso": "health tras reiniciar MLflow",
@@ -107,7 +108,11 @@
       "ok": true,
       "codigo": 200,
       "estado": "requiere_revision",
-      "ms": 1269
+      "ms": 1267
+    },
+    {
+      "paso": "la traza posterior a la recuperación quedó en MLflow",
+      "ok": true
     }
   ]
 }

@@ -82,7 +82,7 @@ Con el producto levantado (MLflow en `:5000`):
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements/dev.txt
 
-# evaluación del modelo entregado (84 casos publicados + 45 propios), con juez LLM del mensaje al cliente
+# evaluación del modelo entregado (84 casos publicados + 57 propios), con juez LLM del mensaje al cliente
 python scripts/evaluar.py --juez --alternativas z-ai/glm-5.3-flash:detallada
 
 # comparación de alternativas (modelos y variantes de instrucciones), con tope de gasto

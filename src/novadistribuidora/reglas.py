@@ -177,6 +177,7 @@ class _Solicitado:
 
     base: Decimal | None
     texto: str
+    de_historial: bool = False
 
 
 def _opciones_validas(catalogo: Catalogo, skus: list[str]) -> list[str]:
@@ -194,21 +195,50 @@ def _resolver_sku(catalogo: Catalogo, m: Mencion) -> tuple[str | None, list[str]
     return sku, (opciones if not sku else [])
 
 
-def _palabra_de_unidad(m: Mencion) -> str | None:
-    """Descarta la "palabra de unidad" si en el texto sólo aparece seguida de un número: es parte del nombre
-    del producto ("shampoo brisa sobre 10 ml"), no la unidad de la cantidad."""
+_VOCABULARIO_UNIDADES = set(_EMPAQUE + _SUELTAS + _MEDIDAS + _DOCENA + ("media", "medio", "y"))
+
+
+def _medida_en_texto(m: Mencion, producto: Producto, mensajes: list[str]) -> str | None:
+    """Red de seguridad: "50 libras de azúcar" aunque el modelo no haya copiado la palabra de unidad. Busca, en el
+    fragmento y en los mensajes, la cantidad dicha seguida de una medida y, a continuación, una palabra del nombre
+    de ESTE producto; ignora la presentación del producto ("azúcar dulzura 5 lb")."""
+    if m.cantidad is None:
+        return None
+    numero = f"{m.cantidad:g}"
+    propias = {t for t in _tokens(producto.nombre) if len(t) > 3 and t not in _VOCABULARIO_UNIDADES}
+    presentacion = sin_acentos(producto.presentacion).replace(" ", "")
+    for texto in (sin_acentos(t) for t in (m.texto, *mensajes)):
+        for x in re.finditer(rf"(?<![\d.]){re.escape(numero)}\s*([a-z]+)", texto):
+            if _raiz(x.group(1)) not in _MEDIDAS or x.group(0).replace(" ", "") in presentacion:
+                continue
+            if x.group(0) in sin_acentos(m.texto) or propias & set(_tokens(texto[x.end():x.end() + 40])):
+                return x.group(1)
+    return None
+
+
+def _palabra_de_unidad(m: Mencion, producto: Producto, mensajes: list[str]) -> str | None:
+    """Palabra de unidad depurada:
+    - si el modelo no la copió pero el texto dice "<cantidad> libras/kg/litros" => esa medida (no convertible);
+    - una palabra que sólo es parte del nombre del producto ("2 lavaplatos brillo") no es unidad;
+    - "sobre" de "shampoo brisa sobre 10 ml" no es unidad salvo que vaya precedida de un número ("48 sobres")."""
     palabra = (m.palabra_unidad or "").strip()
     if not palabra:
+        return _medida_en_texto(m, producto, mensajes)
+    p = sin_acentos(palabra)
+    tokens = set(_tokens(p))
+    nombre = set(_tokens(f"{producto.nombre} {producto.presentacion}"))
+    if tokens and tokens <= nombre and not tokens & _VOCABULARIO_UNIDADES:
         return None
-    texto, p = sin_acentos(m.texto), sin_acentos(palabra)
-    apariciones = [x.end() for x in re.finditer(rf"\b{re.escape(p)}\b", texto)]
-    if apariciones and all(re.match(r"\s*\d", texto[i:]) for i in apariciones):
-        return None
-    return palabra
+    if not tokens & nombre:
+        return palabra
+    textos = [sin_acentos(t) for t in (m.texto, *mensajes)]
+    if any(re.search(rf"\d\s*(de\s+)?{re.escape(p)}\b", t) for t in textos):
+        return palabra
+    return None
 
 
 def armar_pedido(extraccion: Extraccion, cliente: Cliente, catalogo: Catalogo, recepcion: datetime,
-                 hora_corte: str = "14:00") -> Pedido:
+                 hora_corte: str = "14:00", mensajes: list[str] | None = None) -> Pedido:
     """Convierte la extracción del LLM en el pedido, aplicando TODAS las políticas con código.
 
     Las menciones se procesan en orden sobre un estado por sku (en piezas sueltas): agregar suma, corregir
@@ -238,17 +268,21 @@ def armar_pedido(extraccion: Extraccion, cliente: Cliente, catalogo: Catalogo, r
             previo = solicitado.get(sku)
             if previo is not None and previo.base is not None:
                 base += previo.base
-            solicitado[sku] = _Solicitado(base, prod.nombre)
+            solicitado[sku] = _Solicitado(base, prod.nombre, de_historial=True)
 
     def quitar(sku: str | None, opciones: list[str], texto: str) -> None:
         candidatos = [sku] if sku else opciones
-        for clave in [k for k in ambiguos if set(k) & set(candidatos)]:
-            del ambiguos[clave]  # "2 cajas de aceite ... mejor quíteme el aceite"
+        if not sku and opciones:  # "2 cajas de aceite ... mejor quíteme el aceite": quita esa referencia ambigua
+            for clave in [k for k in ambiguos if set(k) <= set(opciones)]:
+                del ambiguos[clave]
+        if not candidatos:  # "... mejor quíteme la cerveza": quita el pendiente de lo que no se vende
+            palabras = {t for t in _tokens(texto) if len(t) > 3}
+            otros[:] = [o for o in otros if not (o.motivo == "producto_no_existe" and palabras & set(_tokens(o.texto)))]
         presentes = [c for c in candidatos if c in solicitado]
-        # quitar el sustituto también quita el agotado que se iba a reemplazar con él ("sin aceite dorado")
-        for c, _ in list(solicitado.items()):
+        # quitar el sustituto también quita el agotado de "lo de siempre" que se iba a reemplazar con él
+        for c, sol in list(solicitado.items()):
             prod = catalogo.productos[c]
-            if not prod.disponible and prod.sustituto_sku in candidatos and c not in presentes:
+            if sol.de_historial and not prod.disponible and prod.sustituto_sku in candidatos and c not in presentes:
                 presentes.append(c)
         if sku or len(presentes) == 1:
             for c in presentes:
@@ -268,13 +302,13 @@ def armar_pedido(extraccion: Extraccion, cliente: Cliente, catalogo: Catalogo, r
             ambiguos.setdefault(tuple(opciones), Pendiente("producto_ambiguo", m.texto, list(opciones)))
             continue
         producto = catalogo.productos[sku]
-        unidad = clasificar_unidad(_palabra_de_unidad(m), m.unidad, producto)
+        unidad = clasificar_unidad(_palabra_de_unidad(m, producto, mensajes or []), m.unidad, producto)
         # incierta sólo con un número impreciso ("2 o 3"); "y unas manías" (sin número) es 1 unidad de venta
         incierta = m.cantidad_incierta and m.cantidad is not None
         base = None if incierta else a_unidades_base(m.cantidad, unidad, producto)
         previo = solicitado.get(sku)
         if m.accion == "corregir" or previo is None:
-            solicitado[sku] = _Solicitado(base, m.texto)
+            solicitado[sku] = _Solicitado(base, m.texto, de_historial=bool(previo and previo.de_historial))
         else:
             previo.base = None if previo.base is None or base is None else previo.base + base
             previo.texto = m.texto

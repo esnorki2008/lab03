@@ -56,7 +56,7 @@ def traza_guardada(mlflow_uri: str, desde_ms: int, marca: str, limite_s: float =
     fin = time.time() + limite_s
     while exp and time.time() < fin:
         trazas = mlflow.search_traces(locations=[exp.experiment_id], max_results=20, return_type="list",
-                                      filter_string=f"trace.timestamp_ms >= {desde_ms}")
+                                      filter_string=f"trace.timestamp_ms >= {desde_ms - 120_000}")  # margen: reloj VM
         if any(marca in json.dumps(t.data.request or "", ensure_ascii=False) for t in trazas):
             return True
         time.sleep(2)
@@ -104,7 +104,8 @@ def main() -> None:
                   health=salud, segundos=round(time.perf_counter() - inicio, 2))
         latencias = []
         for i in range(3):
-            pedido = {**PEDIDO, "mensajes": [f"{PEDIDO['mensajes'][0]} (prueba {i})", PEDIDO["mensajes"][1]]}
+            unico = f"{PEDIDO['mensajes'][0]} (prueba {i}, corrida {int(time.time())})"  # evita la caché
+            pedido = {**PEDIDO, "mensajes": [unico, PEDIDO["mensajes"][1]]}
             c, r, ms = llamar(url, pedido)
             latencias.append(ms)
             registrar(f"pedido {i + 1} con MLflow detenido", c == 200 and r.get("total") == 840.0, codigo=c,

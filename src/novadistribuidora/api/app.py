@@ -98,7 +98,7 @@ def create_app(fabrica: Callable[[], Componentes] | None = None) -> FastAPI:
     def health(request: Request) -> Salud:
         comp: Componentes = request.app.state.comp
         obs = comp.observabilidad
-        obs.revisar_si_vieja()
+        obs.revisar_si_vieja(max_edad_s=0.25)
         dependencias = {
             "datos": "ok",
             "mlflow": "ok" if obs.disponible else "no_disponible",

@@ -32,14 +32,16 @@ def test_mensaje_no_promete_pendientes_ni_repite_texto_del_cliente(catalogo):
     p = _pedido(catalogo, E(M(trampa, None, 1, opciones=["A06", "A07"]), M("desodorante", "P04", 1),
                             M("kola", "B01", 1)))
     texto = redactar(p, catalogo, RECEPCION)
-    assert "asesor" in texto and "Desodorante" not in texto and "Q1 " not in texto and "gerente" not in texto
+    assert "asesor" in texto and "Q1 " not in texto and "gerente" not in texto
+    assert "Desodorante Test 50 ml está agotado" in texto and "Recibimos su pedido: 1 fardo de Kola" in texto
+    assert "¿se refiere a Aceite Dorado Test 750 ml o Aceite Palma Test 750 ml?" in texto
     montos = re.findall(r"Q[\d,]+\.\d\d", texto)
     assert montos == ["Q120.00"]  # el único monto es el total calculado
 
 
 def test_mensaje_sustitucion_y_fuera_de_alcance(catalogo):
     p = _pedido(catalogo, E(M("aceite palma", "A07", 1)))
-    assert "en su lugar le enviamos Aceite Dorado Test 750 ml" in redactar(p, catalogo, RECEPCION)
+    assert "en su lugar le enviamos Aceite Dorado Test 750 ml (ya incluido arriba)" in redactar(p, catalogo, RECEPCION)
     assert "asesor" in redactar(_pedido(catalogo, E(pedido=False)), catalogo, RECEPCION)
 
 

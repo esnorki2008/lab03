@@ -261,3 +261,58 @@ def test_palabra_que_es_parte_del_nombre_no_es_unidad(catalogo):
     assert [(x.sku, x.cantidad) for x in p.lineas] == [("P02", 5)]
     p = pedido(catalogo, E(M("48 sobres de shampoo", "P02", 48, "sobres")))
     assert [(x.sku, x.cantidad) for x in p.lineas] == [("P02", 2)]
+
+
+# ------------------------------------------------------------------ segunda pasada de la revisión externa
+@pytest.mark.parametrize("texto,palabra,cantidad,esperado", [
+    ("48 botellas 600 ml de kola", "botellas", 48, 2),
+    ("latas 48 de kola 600", "latas", 48, 2),
+])
+def test_palabra_de_unidad_valida_antes_de_un_numero(catalogo, texto, palabra, cantidad, esperado):
+    p = pedido(catalogo, E(M(texto, "B01", cantidad, palabra)))
+    assert [(x.sku, x.cantidad) for x in p.lineas] == [("B01", esperado)]
+
+
+def test_quitar_un_sku_no_borra_otro_pendiente_ambiguo(catalogo):
+    p = pedido(catalogo, E(M("aceite", None, 2, opciones=["A06", "A07"]), M("aceite dorado", "A06", 3),
+                           M("sopa", "A15", 1), M("quíteme el aceite dorado", "A06", accion="quitar")))
+    assert [(x.motivo, x.opciones) for x in p.pendientes] == [("producto_ambiguo", ["A06", "A07"])]
+    assert [x.sku for x in p.lineas] == ["A15"]
+
+
+def test_quitar_sustituto_no_arrastra_un_agotado_pedido_explicitamente(catalogo):
+    p = pedido(catalogo, E(M("aceite dorado", "A06", 2), M("aceite palma", "A07", 1),
+                           M("quíteme el aceite dorado", "A06", accion="quitar")))
+    assert [(x.sku, x.cantidad) for x in p.lineas] == [("A06", 1)]
+    assert [(s.sku_solicitado, s.sku_entregado) for s in p.sustituciones] == [("A07", "A06")]
+
+
+def test_quitar_un_producto_que_no_se_vende_limpia_su_pendiente(catalogo):
+    p = pedido(catalogo, E(M("2 cajas de cerveza", None, 2, en_catalogo=False), M("kola", "B01", 1),
+                           M("mejor quíteme la cerveza", None, accion="quitar", en_catalogo=False)))
+    assert p.estado == "confirmado" and p.pendientes == []
+
+
+def test_palabra_que_solo_es_el_nombre_del_producto_no_es_unidad(catalogo):
+    p = pedido(catalogo, E(M("2 lavaplatos brillo", "L06", 2, "lavaplatos", unidad="unidad")))
+    assert [(x.sku, x.cantidad) for x in p.lineas] == [("L06", 2)]
+
+
+@pytest.mark.parametrize("texto,cantidad,lineas", [
+    ("50 libras de arroz quintal", 50, []),          # el modelo no copió "libras": igual no se convierte
+    ("3 de arroz quintal 100 lb", 3, [("A02", 3)]),  # "100 lb" es la presentación, no la cantidad
+])
+def test_medida_en_el_texto_sin_palabra_de_unidad(catalogo, texto, cantidad, lineas):
+    p = pedido(catalogo, E(M(texto, "A02", cantidad, None)))
+    assert [(x.sku, x.cantidad) for x in p.lineas] == lineas
+
+
+def test_medida_solo_en_los_mensajes_y_no_confunde_productos(catalogo):
+    e = E(M("arroz quintal", "A02", 50, None), M("cloro", "L03", 2, None))
+    p = armar_pedido(e, catalogo.cliente("C001"), catalogo, LUNES_9,
+                     mensajes=["mándeme 50 libras de arroz quintal y 2 cajas de cloro"])
+    assert [(x.sku, x.cantidad) for x in p.lineas] == [("L03", 2)]
+    assert [x.motivo for x in p.pendientes] == ["cantidad_no_convertible"]
+    p = armar_pedido(E(M("arroz quintal", "A02", 2, None)), catalogo.cliente("C001"), catalogo, LUNES_9,
+                     mensajes=["2 quintales de arroz quintal y 2 litros de cloro"])
+    assert [(x.sku, x.cantidad) for x in p.lineas] == [("A02", 2)]

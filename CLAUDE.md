@@ -41,7 +41,7 @@ pip install -r requirements/dev.txt
 pytest -q                                 # sin LLM ni MLflow
 ruff check src tests scripts
 cp .env.example .env && docker compose up -d --build     # API :8000, MLflow :5000
-python scripts/evaluar.py --juez --alternativas z-ai/glm-5.3-flash:detallada
+python scripts/evaluar.py --juez --alternativas z-ai/glm-5.3-flash:detallada   # 84 publicados + 57 propios
 python scripts/prueba_resiliencia.py
 python scripts/generar_casos_propios.py   # regenera evaluacion/casos_propios.jsonl
 ```
