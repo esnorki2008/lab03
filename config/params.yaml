@@ -1,0 +1,18 @@
+# Parámetros de negocio y del asistente. Credenciales y URLs sólo por entorno (.env).
+negocio:
+  hora_corte: "14:00"          # recibido a esta hora o después => se considera recibido al día siguiente
+  moneda: "Q"
+
+asistente:
+  # Variante de instrucciones (src/novadistribuidora/prompts.py): detallada | basica
+  variante_prompt: detallada
+  # Respuestas del LLM guardadas en memoria (misma configuración + mismos mensajes => misma extracción)
+  cache_max_entradas: 1024
+
+limites_solicitud:
+  max_mensajes: 30
+  max_caracteres_mensaje: 2000
+
+mlflow:
+  intervalo_salud_s: 10        # cada cuánto se revisa si MLflow responde
+  timeout_salud_s: 2

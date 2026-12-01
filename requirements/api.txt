@@ -1,0 +1,6 @@
+-r base.txt
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.55.0
+# Cliente de MLflow (tracing + autolog de LangChain); el servidor va en su propia imagen.
+mlflow-skinny==3.18.0

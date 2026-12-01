@@ -1,0 +1,15 @@
+.git
+.venv
+.tmp
+raw_data
+evidencia
+evaluacion
+tests
+scripts
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+.env.*
+*.db
+mlruns

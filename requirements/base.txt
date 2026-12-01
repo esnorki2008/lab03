@@ -1,0 +1,9 @@
+# Dependencias del dominio (datos + LLM). Versiones fijas.
+pandas==2.2.3
+pyarrow==18.1.0
+numpy==2.4.6
+PyYAML==6.0.4
+pydantic==2.14.4
+langchain-core==1.8.5
+langchain-openai==1.8.5
+openai==3.61.0

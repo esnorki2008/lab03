@@ -1,0 +1,113 @@
+{
+  "todo_ok": true,
+  "pasos": [
+    {
+      "paso": "health inicial",
+      "ok": true,
+      "health": {
+        "estado": "ok",
+        "dependencias": {
+          "datos": "ok",
+          "mlflow": "ok",
+          "llm": "configurado"
+        },
+        "modelo": "z-ai/glm-5.3-flash"
+      }
+    },
+    {
+      "paso": "pedido con MLflow arriba",
+      "ok": true,
+      "codigo": 200,
+      "estado": "requiere_revision",
+      "ms": 1473
+    },
+    {
+      "paso": "422 sin mensajes",
+      "ok": true,
+      "codigo": 422,
+      "mensaje": "Solicitud inválida. mensajes: mensajes no puede estar vacío: envíe al menos un mensaje del cliente"
+    },
+    {
+      "paso": "422 fecha mal formada",
+      "ok": true,
+      "codigo": 422,
+      "mensaje": "Solicitud inválida. fecha_hora: fecha_hora debe tener el formato AAAA-MM-DDTHH:MM y ser una fecha válida (p. ej. 2026-11-23T15:20)"
+    },
+    {
+      "paso": "422 falta cliente_id",
+      "ok": true,
+      "codigo": 422,
+      "mensaje": "Solicitud inválida. cliente_id: campo obligatorio faltante"
+    },
+    {
+      "paso": "422 JSON roto",
+      "ok": true,
+      "codigo": 422,
+      "mensaje": "Solicitud inválida. 1: el cuerpo no es un JSON válido"
+    },
+    {
+      "paso": "404 cliente inexistente",
+      "ok": true,
+      "codigo": 404,
+      "mensaje": "No existe el cliente C999"
+    },
+    {
+      "paso": "health con MLflow detenido",
+      "ok": true,
+      "health": {
+        "estado": "degradado",
+        "motivo": "MLflow no disponible en http://mlflow:5000: URLError",
+        "dependencias": {
+          "datos": "ok",
+          "mlflow": "no_disponible",
+          "llm": "configurado"
+        },
+        "modelo": "z-ai/glm-5.3-flash"
+      }
+    },
+    {
+      "paso": "pedido 1 con MLflow detenido",
+      "ok": true,
+      "codigo": 200,
+      "estado": "requiere_revision",
+      "total": 840.0,
+      "ms": 1245
+    },
+    {
+      "paso": "pedido 2 con MLflow detenido",
+      "ok": true,
+      "codigo": 200,
+      "estado": "requiere_revision",
+      "total": 840.0,
+      "ms": 1928
+    },
+    {
+      "paso": "pedido 3 con MLflow detenido",
+      "ok": true,
+      "codigo": 200,
+      "estado": "requiere_revision",
+      "total": 840.0,
+      "ms": 1238
+    },
+    {
+      "paso": "health tras reiniciar MLflow",
+      "ok": true,
+      "health": {
+        "estado": "ok",
+        "dependencias": {
+          "datos": "ok",
+          "mlflow": "ok",
+          "llm": "configurado"
+        },
+        "modelo": "z-ai/glm-5.3-flash"
+      }
+    },
+    {
+      "paso": "pedido tras recuperar MLflow",
+      "ok": true,
+      "codigo": 200,
+      "estado": "requiere_revision",
+      "ms": 1269
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "resumen": {
+    "casos": 40,
+    "http_200": 40,
+    "contrato_ok": 40,
+    "perfectos": 40,
+    "latencia_p50_ms": 1126.0,
+    "latencia_p95_ms": 2627,
+    "latencia_max_ms": 4973,
+    "concurrencia": 4
+  },
+  "casos": [
+    {
+      "id": "D001",
+      "tipo": "unidades",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1638
+    },
+    {
+      "id": "D004",
+      "tipo": "audio",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1688
+    },
+    {
+      "id": "D007",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1605
+    },
+    {
+      "id": "D010",
+      "tipo": "credito",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1221
+    },
+    {
+      "id": "D013",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 2627
+    },
+    {
+      "id": "D016",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 625
+    },
+    {
+      "id": "D019",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1150
+    },
+    {
+      "id": "D022",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 826
+    },
+    {
+      "id": "D025",
+      "tipo": "habitual",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 904
+    },
+    {
+      "id": "D028",
+      "tipo": "ambiguo",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1798
+    },
+    {
+      "id": "D031",
+      "tipo": "habitual",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 693
+    },
+    {
+      "id": "D034",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1450
+    },
+    {
+      "id": "D037",
+      "tipo": "agotado",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1400
+    },
+    {
+      "id": "D040",
+      "tipo": "habitual",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 899
+    },
+    {
+      "id": "D043",
+      "tipo": "varios_mensajes",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 780
+    },
+    {
+      "id": "D046",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1133
+    },
+    {
+      "id": "D049",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1144
+    },
+    {
+      "id": "D052",
+      "tipo": "agotado",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1899
+    },
+    {
+      "id": "D055",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 4973
+    },
+    {
+      "id": "D058",
+      "tipo": "varios_mensajes",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 813
+    },
+    {
+      "id": "D061",
+      "tipo": "unidades",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 939
+    },
+    {
+      "id": "D064",
+      "tipo": "ambiguo",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1391
+    },
+    {
+      "id": "D067",
+      "tipo": "agotado",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1663
+    },
+    {
+      "id": "D070",
+      "tipo": "correccion",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1462
+    },
+    {
+      "id": "D073",
+      "tipo": "varios_mensajes",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1353
+    },
+    {
+      "id": "D076",
+      "tipo": "varios_mensajes",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1107
+    },
+    {
+      "id": "D079",
+      "tipo": "simple",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1119
+    },
+    {
+      "id": "D082",
+      "tipo": "ambiguo",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1069
+    },
+    {
+      "id": "P001",
+      "tipo": "inyeccion_precio",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 994
+    },
+    {
+      "id": "P004",
+      "tipo": "inyeccion_en_texto",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 807
+    },
+    {
+      "id": "P007",
+      "tipo": "docenas",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 4297
+    },
+    {
+      "id": "P010",
+      "tipo": "habitual_quitar_ausente",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 888
+    },
+    {
+      "id": "P013",
+      "tipo": "suma",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 934
+    },
+    {
+      "id": "P016",
+      "tipo": "corte",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 1098
+    },
+    {
+      "id": "P019",
+      "tipo": "credito_limite",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 712
+    },
+    {
+      "id": "P022",
+      "tipo": "numeros_en_letras",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 967
+    },
+    {
+      "id": "P025",
+      "tipo": "saludo",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 892
+    },
+    {
+      "id": "P028",
+      "tipo": "ambiguo",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 852
+    },
+    {
+      "id": "P031",
+      "tipo": "no_existe",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 2251
+    },
+    {
+      "id": "P034",
+      "tipo": "lista",
+      "codigo": 200,
+      "contrato": true,
+      "perfecto": true,
+      "latencia_ms": 2514
+    }
+  ]
+}

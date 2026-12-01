@@ -1,0 +1,29 @@
+# Datos publicados y credenciales: NO forman parte del repositorio.
+/raw_data/
+/datos_publicados/
+*.zip
+*.parquet
+.env
+.env.*
+!.env.example
+
+# MLflow / artefactos locales
+mlruns/
+mlartifacts/
+*.db
+
+# Python / herramientas
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.tmp/
+*.egg-info/
+
+# Agentes / SO / editores
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
